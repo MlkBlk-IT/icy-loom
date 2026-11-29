@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Publish workflow**: `secrets` is not allowed in a job-level `if` (the workflow file was rejected by GitHub). The npm job now exposes `NPM_TOKEN` through `env` and skips its publish step when the token is absent.
+
+## [2.4.0] — 2026-11-29
+
+### Added
+
+- **Code graph indexer** (`src/icyloom/codegraph.py`): project symbols extracted (tree-sitter, Python `ast` or regex fallback) into a SQLite FTS5 table; `index_project()` / `search()`.
+- **Multi-agent MCP installer** (`mcp_middleware/targets/`): per-agent JSON targets for Claude Code, Codex and OpenCode.
+
+### Changed
+
+- SQLite MCP server pinned with an explicit base.
+- Dashboard live counters.
+
+### Fixed
+
+- `Path` coercion in the API.
+
 ## [2.3.0] — 2026-11-22
 
 ### Added
