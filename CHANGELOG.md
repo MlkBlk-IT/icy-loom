@@ -10,6 +10,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 - **Publish workflow**: `secrets` is not allowed in a job-level `if` (the workflow file was rejected by GitHub). The npm job now exposes `NPM_TOKEN` through `env` and skips its publish step when the token is absent.
 
+### Documentation
+
+- README figures re-measured on 2026-11-29 from the live `tool_registry`: **222 tools across 16 servers** (the earlier 194 / 14 was measured on 2026-11-02 on a 14-server stack). Test suite: 254 collected, 251 passed, 3 skipped, 0 failed.
+- The npm wrapper is **not published** (`npm view icyloom` returns 404); the README no longer presents `npm install -g icyloom` as available.
+
 ## [2.4.0] — 2026-11-29
 
 ### Added

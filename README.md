@@ -75,11 +75,11 @@ Verified runtime: `index_project -> {'files_parsed': 1, 'symbols_indexed': 2, 'e
 | **Every active server is indexed at startup** | SQLite and the others were missing from the registry; the FastMCP lifespan now receives the server, so a refresh actually starts. |
 | **The registry accepts the real `tool_proxy.servers` shape** | `active_servers` reads the list the config actually uses. |
 | **Dashboard rebuilt** | Window mask, cropped relief/topo, honest axes, legends, tooltips, ranked cache chart. |
-| **Figures republished from a real measurement** | **194 tools across 14 servers**, real tokens (tiktoken), gain per domain. The numbers below are the measured ones. |
+| **Figures republished from a real measurement** | **222 tools across 16 servers**, real tokens (tiktoken), gain per domain. The numbers below are the measured ones. |
 
 > **V2.0.0 is released** ([release notes](https://github.com/MlkBlk-IT/icy-loom/releases/tag/v2.0.0)). V2 turns a pile of MCP servers into **one governed gateway**: every tool catalogued, the right tool selected from a plain-language request, permissions enforced, context compressed, every decision logged.
 >
-> **194 tools · 14 servers · 21 MCP tools · zero embeddings · 127.0.0.1 only**
+> **222 tools · 16 servers · 21 MCP tools · zero embeddings · 127.0.0.1 only**
 
 V1 solved the **cost** problem: it cached LLM answers, compressed a context drawer, relayed tools. It did not solve the **control** problem — a client that could see every downstream tool could also *use* every downstream tool. V2 is the missing half.
 
@@ -94,7 +94,7 @@ V1 solved the **cost** problem: it cached LLM answers, compressed a context draw
 
 ### Eight meta-tools
 
-The agent talks to the gateway, not to 194 individual tools.
+The agent talks to the gateway, not to 222 individual tools.
 
 | Meta-tool | What it does |
 |---|---|
@@ -120,12 +120,12 @@ The agent talks to the gateway, not to 194 individual tools.
 
 ### Benchmarks — measured, not claimed
 
-Measured on the development instance (Windows 11, i7 vPro, no GPU) against a live stack of 14 real MCP servers, after a 46-call load pass through the gateway:
+Tools indexed and side-effect split: measured on 2026-11-29 on the development instance (Windows 11, i7 vPro, no GPU), read from the live `tool_registry` table (16 servers). All other rows: measured on 2026-11-02 against a 14-server stack after a 46-call load pass through the gateway (not re-run since):
 
 | Metric | Value |
 |---|---|
-| Tools indexed | **194** across **14** servers |
-| Read-only / write / destructive | **134** (69.1 %) / **45** (23.2 %) / **15** (7.7 %) |
+| Tools indexed | **222** across **16** servers |
+| Side effects: none / write / destructive | **141** (63.5 %) / **36** (16.2 %) / **45** (20.3 %) |
 | Decisions traced | **58** — 40 allowed, 17 approvals, 1 refused (outside project scope) |
 | Tokens saved by tool compression | **118 654** — real tokens (tiktoken) |
 | Tokens measured (window) | **837 431** — 812 407 in tool schemas, 25 024 in tool results |
@@ -222,11 +222,7 @@ pip install icyloom
 pipx install icyloom
 ```
 
-**Option 2: NPM (Node.js wrapper)**
-```bash
-npm install -g icyloom
-# Requires Python 3.11+ — the wrapper delegates to Python
-```
+**Option 2: NPM (Node.js wrapper) - not published yet**  \nThe `icyloom` package is not on the npm registry (`npm view icyloom` returns 404 as of 2026-11-29). The wrapper manifest is in this repository (`package.json`). Use PyPI (Option 1) until it is published.
 
 ### Linux / macOS
 
