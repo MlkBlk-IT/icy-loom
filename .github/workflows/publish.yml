@@ -62,9 +62,11 @@ jobs:
           packages-dir: dist/
 
   npm:
-    if: (github.event_name == 'release' || inputs.npm == true) && secrets.NPM_TOKEN != ''
+    if: github.event_name == 'release' || inputs.npm == true
     needs: build
     runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     permissions:
       id-token: write # for npm provenance
       contents: read
@@ -77,7 +79,12 @@ jobs:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Skip notice (no NPM_TOKEN)
+        if: env.NPM_TOKEN == ''
+        run: echo "::notice::NPM_TOKEN absent - npm publish skipped"
+
       - name: Publish to NPM
+        if: env.NPM_TOKEN != ''
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
