@@ -62,7 +62,7 @@ jobs:
           packages-dir: dist/
 
   npm:
-    if: github.event_name == 'release' || inputs.npm == true
+    if: (github.event_name == 'release' || inputs.npm == true) && secrets.NPM_TOKEN != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
