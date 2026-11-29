@@ -20,9 +20,9 @@ cache:
   ttl_seconds: 604800
   max_entries: 50000
   semantic_enabled: true
-  semantic_threshold: 0.80
+  semantic_threshold: 0.8
   semantic_provider: ''
-  semantic_url: 'http://127.0.0.1:1234/v1'
+  semantic_url: http://127.0.0.1:1234/v1
   semantic_collection: icyloom
 compression:
   enabled: true
@@ -127,6 +127,25 @@ tool_proxy:
     args:
     - mcp-server-qdrant==0.8.1
     description: Qdrant vectoriel
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: true
+  - name: sqlite
+    command: uvx
+    args:
+    - --python
+    - '3.12'
+    - --from
+    - mcp-server-sqlite==2025.4.25
+    - --with
+    - mcp==1.9.4
+    - --with
+    - pydantic==2.8.2
+    - mcp-server-sqlite
+    - --db-path
+    - D:\Icy-Loom\var\mcp-sqlite.db
+    description: SQLite (Anthropic) - release epinglee + SDK mcp/pydantic epingles
+      (la 2025.4.25 exige un SDK ancien) + base explicite
     cache_enabled: true
     ttl_seconds: 3600
     enabled: true
@@ -851,25 +870,6 @@ tool_proxy:
     args:
     - C:\Users\Tech\AppData\Roaming\npm\node_modules\@upstash\context7-mcp\dist\index.js
     description: Docs de librairies a jour (Upstash)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: false
-  - name: sqlite
-    command: uvx
-    args:
-    - --python
-    - '3.12'
-    - --from
-    - mcp-server-sqlite==2025.4.25
-    - --with
-    - mcp==1.9.4
-    - --with
-    - pydantic==2.8.2
-    - mcp-server-sqlite
-    - --db-path
-    - D:\Icy-Loom\var\mcp-sqlite.db
-    description: SQLite (Anthropic) - release epinglee + SDK mcp/pydantic epingles
-      (la 2025.4.25 exige un SDK ancien) + base explicite
     cache_enabled: true
     ttl_seconds: 3600
     enabled: false

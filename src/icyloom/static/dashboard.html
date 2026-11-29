@@ -3633,7 +3633,8 @@ async function poll() {
   if (state.paused) { setStream("paused"); return; }
   try {
     // Fetch from IcyLoom admin API instead of IcyCache
-    const response = await fetch("/api/dashboard", { cache: "no-store" });
+    const api = "/api/dashboard?hours=" + state.window.hours + "&days=" + state.window.days;
+    const response = await fetch(api, { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const snap = await response.json();
     if (state.paused) { setStream("paused"); return; }
@@ -3652,24 +3653,41 @@ async function poll() {
     push(h.lat, snap.kpi.latency_p50 || 0);
   } catch (error) {
     console.error("poll error:", error);
-    // Fallback to IcyCache if IcyLoom admin unavailable
-    try {
-      const url = "http://127.0.0.1:8080/api/stats";
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const snap = await response.json();
-      const now = Date.now();
-      if (state.prev) {
-        const dt = (now - state.prevTs) / 60000;
-        if (dt > 0) state.rate = state.rate * 0.6 + (((snap.total_hits || 0) - (state.prev.kpi.calls || 0)) / dt) * 0.4;
-      }
-      state.prev = snap;
-      state.prevTs = now;
-    } catch (e) {
-      console.error("fallback error:", e);
-    }
+    setStream("down");
   }
-}$("#tb-saved-total");
+}
+
+/* ══ live counter (tokens économisés, tous domaines) ═════════
+   Poll /api/live chaque seconde : recalcul mémoïsé côté serveur.
+   Le compteur est interpolé par requestAnimationFrame (startLive),
+   pour qu'il glisse au lieu de sauter d'un tick à l'autre. */
+const liveTick = { target: 0, shown: 0, lastTotal: 0 };
+function startLive() {
+  const step = () => {
+    const diff = liveTick.target - liveTick.shown;
+    if (Math.abs(diff) < 0.5) {
+      liveTick.shown = liveTick.target;
+    } else {
+      liveTick.shown += diff * 0.12;
+    }
+    const el2 = $("#tb-saved-total");
+    if (el2) {
+      const pct = liveTick.target ? ((liveTick.shown / liveTick.target) * 100).toFixed(0) : 0;
+      el2.textContent = "💰 " + num(Math.round(liveTick.shown));
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+async function pollLive() {
+  try {
+    const r = await fetch("/api/live", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const total = Number(d.total_economy) || 0;
+    const pill = $("#tb-saved-total");
+    if (pill && total !== liveTick.lastTotal) {
       if (pill) { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
     }
     liveTick.lastTotal = total;
@@ -3677,12 +3695,11 @@ async function poll() {
     const savedEl = $("#tb-saved-total");
     if (savedEl) {
       const pct = ((Number(d.economy_ratio) || 0) * 100).toFixed(1);
-      savedEl.textContent = "💰 " + num(total) + " tok économisés · " + pct + "%";
-      const dom = d.domains || {};
-      savedEl.title = "cache " + num(dom.cache || 0)
-        + " · compression " + num(dom.compression || 0)
-        + " · outils " + num(dom.tools || 0)
-        + " · tool-cache " + num(dom.tool_cache || 0);
+      savedEl.title = "cache " + num((d.domains || {}).cache || 0)
+        + " · compression " + num((d.domains || {}).compression || 0)
+        + " · outils " + num((d.domains || {}).tools || 0)
+        + " · tool-cache " + num((d.domains || {}).tool_cache || 0)
+        + " · " + pct + "%";
     }
     const pillEv = $("#pill-events");
     if (pillEv) pillEv.textContent = num(d.entries) + " ledger rows";
