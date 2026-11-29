@@ -3632,73 +3632,44 @@ function setStream(mode) {
 async function poll() {
   if (state.paused) { setStream("paused"); return; }
   try {
-    const url = "/api/dashboard?hours=" + state.window.hours + "&days=" + state.window.days;
-    const response = await fetch(url, { cache: "no-store" });
+    // Fetch from IcyLoom admin API instead of IcyCache
+    const response = await fetch("/api/dashboard", { cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const snap = await response.json();
     if (state.paused) { setStream("paused"); return; }
     const now = Date.now();
     if (state.prev) {
       const dt = (now - state.prevTs) / 60000;
-      if (dt > 0) state.rate = state.rate * 0.6 + (((snap.kpi.calls || 0) - (state.prev.kpi.calls || 0)) / dt) * 0.4;
+      if (dt > 0) state.rate = state.rate * 0.6 + (((snap.kpi.hits || 0) - (state.prev.kpi.calls || 0)) / dt) * 0.4;
     }
     state.prev = snap;
     state.prevTs = now;
     const h = state.history;
     const push = (arr, v) => { arr.push(v); if (arr.length > 40) arr.shift(); };
-    push(h.calls, snap.kpi.calls || 0);
+    push(h.calls, snap.kpi.hits || 0);
     push(h.hit, snap.kpi.hit_rate_pct || 0);
-    push(h.paid, snap.kpi.tokens_paid || 0);
-    push(h.saved, snap.kpi.tokens_saved || 0);
-    push(h.gain, snap.kpi.gain_pct || 0);
-    try { render(snap); } catch (err) { console.error("IcyLoom: render failed", err); }
-    setStream("live");
+    push(h.miss, snap.kpi.misses || 0);
+    push(h.lat, snap.kpi.latency_p50 || 0);
   } catch (error) {
-    setStream("down");
-    const sEl = $("#tb-saved-total"); if (sEl) sEl.textContent = "\ud83d\udcb0 hors ligne";
+    console.error("poll error:", error);
+    // Fallback to IcyCache if IcyLoom admin unavailable
+    try {
+      const url = "http://127.0.0.1:8080/api/stats";
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const snap = await response.json();
+      const now = Date.now();
+      if (state.prev) {
+        const dt = (now - state.prevTs) / 60000;
+        if (dt > 0) state.rate = state.rate * 0.6 + (((snap.total_hits || 0) - (state.prev.kpi.calls || 0)) / dt) * 0.4;
+      }
+      state.prev = snap;
+      state.prevTs = now;
+    } catch (e) {
+      console.error("fallback error:", e);
+    }
   }
-}
-
-/* live ticker - a metric that visibly moves every frame */
-const liveTick = { shown: 0, target: 0, t0: Date.now(), started: false, delta: 0, lastTotal: null, flashUntil: 0 };
-function startLive() {
-  if (liveTick.started) return;
-  liveTick.started = true;
-  const savedEl = $("#tb-saved-tick");
-  const upEl = $("#tb-uptime");
-  const frame = () => {
-    const diff = liveTick.target - liveTick.shown;
-    liveTick.shown += diff * 0.08;
-    if (Math.abs(diff) < 0.5) liveTick.shown = liveTick.target;
-    if (savedEl) {
-      let txt = "✚ " + num(Math.floor(liveTick.shown)) + " tok économisés";
-      if (Date.now() < liveTick.flashUntil && liveTick.delta > 0) txt += "  (" + (liveTick.delta > 0 ? "+" : "") + num(liveTick.delta) + ") 🔥";
-      savedEl.textContent = txt;
-    }
-    if (upEl) {
-      const secs = Math.floor((Date.now() - liveTick.t0) / 1000);
-      upEl.textContent = "⏱ " + String(Math.floor(secs / 60)).padStart(2, "0") + ":" + String(secs % 60).padStart(2, "0");
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
-/* ══ LIVE COUNTERS ════════════════════════════════════════════
-   Poll /api/live each second. The values are queried fresh from
-   SQLite on every call (no snapshot): entries, context tokens
-   saved, chunks. When an agent works, they climb — visible, real. */
-async function pollLive() {
-  if (state.paused) return;
-  try {
-    const r = await fetch("/api/live", { cache: "no-store" });
-    if (!r.ok) return;
-    const d = await r.json();
-    const total = Number(d.total_economy) || 0;
-    if (liveTick.lastTotal !== null && total > liveTick.lastTotal) {
-      liveTick.delta = total - liveTick.lastTotal;
-      liveTick.flashUntil = Date.now() + 2500;
-      const pill = $("#tb-saved-total");
+}$("#tb-saved-total");
       if (pill) { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
     }
     liveTick.lastTotal = total;

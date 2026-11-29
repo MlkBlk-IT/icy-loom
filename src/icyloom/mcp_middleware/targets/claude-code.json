@@ -1,0 +1,40 @@
+{
+  "agent": "Claude Code",
+  "description": "Anthropic's CLI-based code agent",
+  "mcp_config": {
+    "server_name": "claude-code",
+    "transport": "stdio",
+    "commands": {
+      "install": "npm install -g @anthropic/claude-code",
+      "init": "claude-code init",
+      "auth": "claude-code auth"
+    },
+    "tools": [
+      "Read",
+      "Write",
+      "Edit",
+      "Bash",
+      "Grep",
+      "Glob",
+      "LS",
+      "Edit",
+      "MultiEdit"
+    ],
+    "capabilities": [
+      "file_operations",
+      "terminal_access",
+      "code_indexing",
+      "symbol_search"
+    ]
+  },
+  "detector_config": {
+    "language_patterns": ["python", "javascript", "typescript", "go", "rust"],
+    "file_matchers": [
+      "pyproject.toml",
+      "package.json",
+      "go.mod",
+      "Cargo.toml",
+      "requirements.txt"
+    ]
+  }
+}

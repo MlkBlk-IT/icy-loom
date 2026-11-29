@@ -19,10 +19,10 @@ database:
 cache:
   ttl_seconds: 604800
   max_entries: 50000
-  semantic_enabled: false
-  semantic_threshold: 0.95
+  semantic_enabled: true
+  semantic_threshold: 0.80
   semantic_provider: ''
-  semantic_url: ''
+  semantic_url: 'http://127.0.0.1:1234/v1'
   semantic_collection: icyloom
 compression:
   enabled: true
@@ -90,61 +90,11 @@ tool_proxy:
     cache_enabled: true
     ttl_seconds: 3600
     enabled: true
-  - name: sqlite
-    command: uvx
-    args:
-    - --python
-    - '3.12'
-    - --from
-    - mcp-server-sqlite==2025.4.25
-    - --with
-    - mcp==1.9.4
-    - --with
-    - pydantic==2.8.2
-    - mcp-server-sqlite
-    - --db-path
-    - D:\Icy-Loom\var\mcp-sqlite.db
-    description: SQLite (Anthropic) - release epinglee + SDK mcp/pydantic epingles
-      (la 2025.4.25 exige un SDK ancien) + base explicite
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
   - name: fetch
     command: uvx
     args:
     - mcp-server-fetch==2026.10.10
     description: Web fetch -> markdown (Anthropic) - 801k downloads
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: memory
-    command: npx
-    args:
-    - '@modelcontextprotocol/server-memory'
-    description: Memoire graphe de connaissances (Anthropic)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: git
-    command: D:\AI-Stack\envs\git-mcp\Scripts\mcp-server-git.exe
-    args: []
-    description: Operations Git (binaire local AI-Stack)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: context7
-    command: C:\Program Files\nodejs\node.exe
-    args:
-    - C:\Users\Tech\AppData\Roaming\npm\node_modules\@upstash\context7-mcp\dist\index.js
-    description: Docs de librairies a jour (Upstash)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: duckduckgo
-    command: uvx
-    args:
-    - duckduckgo-mcp-server@0.7.0
-    description: Recherche DuckDuckGo
     cache_enabled: true
     ttl_seconds: 3600
     enabled: true
@@ -164,40 +114,6 @@ tool_proxy:
     cache_enabled: false
     ttl_seconds: 3600
     enabled: true
-  - name: local-rag
-    command: C:\Program Files\nodejs\node.exe
-    args:
-    - C:\Users\Tech\AppData\Roaming\npm\node_modules\mcp-local-rag\dist\index.js
-    description: RAG local (LanceDB)
-    cache_enabled: false
-    ttl_seconds: 3600
-    enabled: true
-    env:
-      BASE_DIRS: '["D:\\Hermes","D:\\LoFT","D:\\Projet Lab-SRV1","D:\\Document Openclaw","D:\\LLM
-        Benchmark","D:\\Redmi Note 10","D:\\99-Archive-Total","D:\\Cours Comptia","D:\\AI","D:\\LabAudit","D:\\Rapports","D:\\Fichier
-        SKILL","D:\\MCP_TEST"]'
-      DB_PATH: C:\MCP\local-rag\lancedb-v2
-      CHUNK_MIN_LENGTH: '300'
-      EMBED_TITLE_PREFIX: 'true'
-      EMBED_HEADING_PREFIX: 'true'
-      CACHE_DIR: C:\MCP\local-rag\models
-  - name: basic-memory
-    command: uvx
-    args:
-    - basic-memory==0.23.2
-    - mcp
-    description: Memoire basic-memory
-    cache_enabled: false
-    ttl_seconds: 3600
-    enabled: true
-  - name: time
-    command: uvx
-    args:
-    - mcp-server-time==2026.10.10
-    description: Heure et fuseaux
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
   - name: everything
     command: npx
     args:
@@ -206,30 +122,6 @@ tool_proxy:
     cache_enabled: true
     ttl_seconds: 3600
     enabled: false
-  - name: playwright
-    command: npx
-    args:
-    - '@playwright/mcp@latest'
-    description: Browser automation (Microsoft) - 82k recherches/mois
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: sequential-thinking
-    command: npx
-    args:
-    - '@modelcontextprotocol/server-sequential-thinking'
-    description: Raisonnement structure (Anthropic)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
-  - name: github
-    command: D:\AI-Stack\tools\github-mcp-server\2.0.2\github-mcp-server.exe
-    args:
-    - stdio
-    description: GitHub repos/PR/issues (binaire local AI-Stack)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: true
   - name: qdrant
     command: uvx
     args:
@@ -239,22 +131,6 @@ tool_proxy:
     ttl_seconds: 3600
     enabled: true
   catalog:
-  - name: context7
-    command: npx
-    args:
-    - '@upstash/context7-mcp'
-    description: Docs de librairies a jour - 590k downloads
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: false
-  - name: time
-    command: uvx
-    args:
-    - mcp-server-time
-    description: Heure/fuseaux (Anthropic)
-    cache_enabled: true
-    ttl_seconds: 3600
-    enabled: false
   - name: notion
     command: npx
     args:
@@ -909,6 +785,114 @@ tool_proxy:
     args:
     - '@modelcontextprotocol/server-brave-search'
     description: Recherche Brave
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: sequential-thinking
+    command: npx
+    args:
+    - '@modelcontextprotocol/server-sequential-thinking'
+    description: Raisonnement structure (Anthropic)
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: github
+    command: D:\AI-Stack\tools\github-mcp-server\2.0.2\github-mcp-server.exe
+    args:
+    - stdio
+    description: GitHub repos/PR/issues (binaire local AI-Stack)
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: playwright
+    command: npx
+    args:
+    - '@playwright/mcp@latest'
+    description: Browser automation (Microsoft) - 82k recherches/mois
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: time
+    command: uvx
+    args:
+    - mcp-server-time==2026.10.10
+    description: Heure et fuseaux
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: basic-memory
+    command: uvx
+    args:
+    - basic-memory==0.23.2
+    - mcp
+    description: Memoire basic-memory
+    cache_enabled: false
+    ttl_seconds: 3600
+    enabled: false
+  - name: local-rag
+    command: C:\Program Files\nodejs\node.exe
+    args:
+    - C:\Users\Tech\AppData\Roaming\npm\node_modules\mcp-local-rag\dist\index.js
+    description: RAG local (LanceDB)
+    cache_enabled: false
+    ttl_seconds: 3600
+    enabled: false
+    env:
+      BASE_DIRS: '["D:\\Hermes","D:\\LoFT","D:\\Projet Lab-SRV1","D:\\Document Openclaw","D:\\LLM
+        Benchmark","D:\\Redmi Note 10","D:\\99-Archive-Total","D:\\Cours Comptia","D:\\AI","D:\\LabAudit","D:\\Rapports","D:\\Fichier
+        SKILL","D:\\MCP_TEST"]'
+      DB_PATH: C:\MCP\local-rag\lancedb-v2
+      CHUNK_MIN_LENGTH: '300'
+      EMBED_TITLE_PREFIX: 'true'
+      EMBED_HEADING_PREFIX: 'true'
+      CACHE_DIR: C:\MCP\local-rag\models
+  - name: context7
+    command: C:\Program Files\nodejs\node.exe
+    args:
+    - C:\Users\Tech\AppData\Roaming\npm\node_modules\@upstash\context7-mcp\dist\index.js
+    description: Docs de librairies a jour (Upstash)
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: sqlite
+    command: uvx
+    args:
+    - --python
+    - '3.12'
+    - --from
+    - mcp-server-sqlite==2025.4.25
+    - --with
+    - mcp==1.9.4
+    - --with
+    - pydantic==2.8.2
+    - mcp-server-sqlite
+    - --db-path
+    - D:\Icy-Loom\var\mcp-sqlite.db
+    description: SQLite (Anthropic) - release epinglee + SDK mcp/pydantic epingles
+      (la 2025.4.25 exige un SDK ancien) + base explicite
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: memory
+    command: npx
+    args:
+    - '@modelcontextprotocol/server-memory'
+    description: Memoire graphe de connaissances (Anthropic)
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: duckduckgo
+    command: uvx
+    args:
+    - duckduckgo-mcp-server@0.7.0
+    description: Recherche DuckDuckGo
+    cache_enabled: true
+    ttl_seconds: 3600
+    enabled: false
+  - name: git
+    command: D:\AI-Stack\envs\git-mcp\Scripts\mcp-server-git.exe
+    args: []
+    description: Operations Git (binaire local AI-Stack)
     cache_enabled: true
     ttl_seconds: 3600
     enabled: false

@@ -1,7 +1,7 @@
 {
   "name": "icyloom",
-  "version": "2.3.0",
-  "description": "IcyLoom — Unified local gateway: LLM cache + lossless compressed context drawer in a single MCP server. 21 tools, SQLite+FTS5, zero-loss retrieval.",
+  "version": "2.4.0",
+  "description": "IcyLoom \u2014 Unified local gateway: LLM cache + lossless compressed context drawer in a single MCP server. 21 tools, SQLite+FTS5, zero-loss retrieval.",
   "keywords": [
     "mcp",
     "mcp-server",

@@ -17,16 +17,6 @@
 
 </div>
 
-> **Part of the [MLKBLK-IT ecosystem](https://github.com/MlkBlk-IT)** — local-first AI infrastructure,
-> CPU-only, documented honestly.
->
-> **Stack:** [IcyLoom](https://github.com/MlkBlk-IT/icy-loom) (MCP tool gateway) ·
-> [Osiris](https://github.com/MlkBlk-IT/osiris) (context engine) ·
-> [KYRX](https://github.com/MlkBlk-IT/kyrx) (agent-fleet coordination) ·
-> [IcyCache](https://github.com/MlkBlk-IT/icycache) (LLM gateway + cache) ·
-> [Loom](https://github.com/MlkBlk-IT/mcp-loom-mcp) (portable context server)
-
-
 
 ## IcyLoom V2 — the MCP Tool Gateway
 
@@ -39,6 +29,15 @@
 | 🛡️ hardening | GitHub secret scanning + push protection enabled | repository settings |
 | 🎨 visuals | Unified MLKBLK banner v5 (same design system as the profile) | `docs/mlkblk-banner-v5.svg` |
 | ⚠️ note | Commit SHAs changed with the history rewrite — re-clone, or `git fetch && git reset --hard origin/<branch>` | — |
+### What's new — 2026-11-29 — V2.4.0 (codegraph index + multi-agent installer)
+
+| Change | What it means |
+|---|---|
+| **Code graph indexer** | New `src/icyloom/codegraph.py` — `CodeGraphIndex` walks a project, extracts symbols (tree-sitter → Python `ast` → regex fallback) and stores them in a SQLite **FTS5** virtual table (`codegraph_fts` over `codegraph_entities`). `index_project(root)` returns `{files_parsed, symbols_indexed, errors}`; `search(query, top_k)` does FTS5 MATCH with a `LIKE` fallback. A coding agent can now ask *where is symbol X* against the same SQLite file the gateway already uses — no embeddings, no external index. |
+| **Multi-agent installer** | New `src/icyloom/mcp_middleware/targets/` — the codegraph `targets/` pattern applied to IcyLoom itself: `detect_agent` / `detect_all` / `list_agents` / `configure_all` / `write_mcp_config`, plus one JSON template per agent (`claude-code`, `codex`, `opencode`). IcyLoom installs itself as the MCP middleware for several coding agents instead of one. |
+| **Hardened API** | `CodeGraphIndex` and `index_project` now coerce with `Path(...)` — they crashed on a `str` path (`AttributeError: 'str' object has no attribute 'parent'`). Found and fixed during independent verification. |
+
+Verified runtime: `index_project -> {'files_parsed': 1, 'symbols_indexed': 2, 'errors': 0}`, `search('compute') -> function`, `search('Widget') -> class`.
 
 ### What's new — 2026-11-04 — V2.2.0 (fail-closed, honest status)
 

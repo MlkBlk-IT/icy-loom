@@ -109,12 +109,8 @@ async def refresh_catalog(tools: ToolProxy, servers: dict[str, ToolServerConfig]
         await asyncio.sleep(interval)
 
 
-def _lifespan(tools: ToolProxy, config: Config):
-    """Cycle de vie du serveur MCP : le catalogue est indexé en tâche de fond.
-
-    L'indexation ne bloque pas le démarrage : elle tourne dans la boucle
-    d'événements du serveur MCP (les sessions descendants y sont liées).
-    """
+def _lifespan(tools, config):
+    """Cycle de vie du serveur MCP : le catalogue est indexé en tâche de fond."""
 
     @asynccontextmanager
     async def _span(_server: FastMCP | None = None):
@@ -153,7 +149,7 @@ def build_server(config: Config) -> FastMCP:
     # ------------------------------------------------------------------
     @mcp.tool(
         name="cache",
-        description="Cache LLM : stats | search | normalize | clear.",
+        description="Cache: stats|search|normalize|clear",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=False,
             openWorldHint=False,
@@ -161,7 +157,7 @@ def build_server(config: Config) -> FastMCP:
     )
     def cache_tool(action: str, query: str = "", body: dict[str, Any] | None = None,
                    limit: int = 10, confirm: bool = False) -> dict[str, Any]:
-        """Cache LLM : stats | search | normalize | clear.
+        """Cache: stats|search|normalize|clear
 
         Args:
             action: stats | search | normalize | clear
@@ -199,7 +195,7 @@ def build_server(config: Config) -> FastMCP:
     # ------------------------------------------------------------------
     @mcp.tool(
         name="tool_proxy",
-        description="Appelle des outils MCP de serveurs descendants (lot).",
+        description="Call downstream MCP tools (batch)",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=False, idempotentHint=False,
             openWorldHint=True,
@@ -284,7 +280,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="search_tools",
-        description="Cherche les outils disponibles (index lexical, sans embeddings).",
+        description="Search available tools (lexical index)",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -314,7 +310,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="get_tool_schema",
-        description="Contrat d'un outil (schéma compressé) ou schéma complet.",
+        description="Tool schema (compressed or full)",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -339,7 +335,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="invoke_tool",
-        description="Exécute un outil (politique, cache et compression inclus).",
+        description="Execute tool (policy|cache|compression)",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=False,
             openWorldHint=True,
@@ -370,7 +366,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="run_tool_script",
-        description="Enchaîne plusieurs appels d'outils dans un bac à sable.",
+        description="Chain tool calls in sandbox",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=False,
             openWorldHint=True,
@@ -401,7 +397,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="tool_policy",
-        description="Politique d'exécution : rôles, portée, approbations.",
+        description="Execution policy: roles|scope|approvals",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -417,7 +413,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="gateway_stats",
-        description="Observabilité : tokens par catégorie, registre, audit.",
+        description="Observability: token categories|registry|audit",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -437,7 +433,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="tool_drift",
-        description="Dérives de définition : un outil a changé (schéma, comportement).",
+        description="Schema drift: tool changed (schema|behavior)",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -454,7 +450,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="tool_simulate",
-        description="Décide (sans exécuter) si un appel serait autorisé.",
+        description="Decide (no exec) if call would be allowed",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -484,7 +480,7 @@ def build_server(config: Config) -> FastMCP:
     # ------------------------------------------------------------------
     @mcp.tool(
         name="tool_cache_clear",
-        description="Vide le cache des résultats d'outils.",
+        description="Clear tool results cache",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=True,
             openWorldHint=False,
@@ -507,7 +503,7 @@ def build_server(config: Config) -> FastMCP:
     # ------------------------------------------------------------------
     @mcp.tool(
         name="ctx_store",
-        description="Range un contenu volumineux dans le tiroir et rend une ancre dense.",
+        description="Store large content in drawer + dense anchor",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=False, idempotentHint=False,
             openWorldHint=False,
@@ -546,7 +542,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_get",
-        description="Relit un contenu rangé, octet pour octet.",
+        description="Retrieve stored content byte-for-byte",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -562,7 +558,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_search",
-        description="Recherche un contenu dans le tiroir.",
+        description="Search drawer content",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -583,7 +579,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_verify",
-        description="Prouve qu'aucun invariant n'a été perdu par la compression.",
+        description="Prove no invariant lost by compression",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -599,7 +595,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_check",
-        description="Contrôle de perte d'information sur une session.",
+        description="Info-loss control per session",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,
@@ -615,7 +611,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_profile",
-        description="Profil de compression : lecture (mode vide) ou changement.",
+        description="Compression profile: read (empty mode) or change",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=False, idempotentHint=False,
             openWorldHint=False,
@@ -636,7 +632,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_session",
-        description="Sessions du tiroir : list | purge | transfer.",
+        description="Drawer sessions: list|purge|transfer",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=False,
             openWorldHint=False,
@@ -671,7 +667,7 @@ def build_server(config: Config) -> FastMCP:
 
     @mcp.tool(
         name="ctx_admin",
-        description="Administration du tiroir : stats | health | vacuum | purge_expired | rebuild_index.",
+        description="Drawer admin: stats|health|vacuum|purge_expired|rebuild_index",
         annotations=ToolAnnotations(
             readOnlyHint=False, destructiveHint=True, idempotentHint=False,
             openWorldHint=False,
@@ -712,7 +708,7 @@ def build_server(config: Config) -> FastMCP:
     # ------------------------------------------------------------------
     @mcp.tool(
         name="ledger",
-        description="Journal économique : ce qui coûte, ce qui économise.",
+        description="Economic journal: costs|savings",
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True,
             openWorldHint=False,

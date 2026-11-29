@@ -1,0 +1,37 @@
+{
+  "agent": "Codex",
+  "description": "OpenAI's code synthesis agent",
+  "mcp_config": {
+    "server_name": "codex",
+    "transport": "stdio",
+    "commands": {
+      "install": "npm install -g codex",
+      "init": "codex init",
+      "auth": "codex auth"
+    },
+    "tools": [
+      "Read",
+      "Write",
+      "Edit",
+      "Bash",
+      "Grep",
+      "Glob",
+      "LS",
+      "MultiEdit"
+    ],
+    "capabilities": [
+      "file_operations",
+      "terminal_access",
+      "code_indexing",
+      "symbol_search"
+    ]
+  },
+  "detector_config": {
+    "language_patterns": ["python", "javascript", "typescript"],
+    "file_matchers": [
+      "pyproject.toml",
+      "package.json",
+      "go.mod"
+    ]
+  }
+}

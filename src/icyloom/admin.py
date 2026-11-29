@@ -161,15 +161,47 @@ def create_app(config: Config) -> FastAPI:
             "note": "tokens réels (usage amont). Aucune estimation.",
         }
 
+    # -- /api/live incrémental -------------------------------------------
+    # Le dashboard poll /api/live chaque seconde. Les agrégats full-table
+    # (ledger_entries, llm_events, context_sources, tool_audit, context_chunks)
+    # étaient recalculés à CHAQUE tick -> SQLite sollicitée en continu.
+    # Optimisation : mémoïser le dernier payload et ne le recalculer que quand
+    # la base a bougé (signature = dernière rowid max + counts bon marché).
+    _live_state: dict[str, Any] = {"sig": None, "payload": None, "ts": 0.0}
+
+    def _live_signature(cur) -> tuple:
+        """Signature bon marché : de quoi détecter toute écriture utile.
+
+        On ne lit que des MAX(rowid)/COUNT post-appends (ledger + llm_events
+        + context_chunks). Coût O(1) grâce aux index PK, très en deçà des
+        agrégats SUM() sur toute la table.
+        """
+        led = cur.execute(
+            "SELECT COALESCE(MAX(rowid), 0), COUNT(*) FROM ledger_entries"
+        ).fetchone()
+        ev = cur.execute(
+            "SELECT COALESCE(MAX(rowid), 0), COUNT(*) FROM llm_events"
+        ).fetchone()
+        chunks = cur.execute("SELECT COUNT(*) FROM context_chunks").fetchone()[0]
+        return (int(led[0]), int(led[1]), int(ev[0]), int(ev[1]), int(chunks))
+
     @app.get("/api/live")
     async def live():
-        """Compteurs **vivants**, requêtés à chaque appel (pas de cache).
+        """Compteurs **vivants** : recalculés UNIQUEMENT si la base a changé.
 
-        Le dashboard poll cette route chaque seconde : les chiffres montent
-        dès qu'un agent travaille (chaque appel alimente le ledger et le
-        contexte), au lieu d'attendre le recalcul du snapshot de fond.
+        Le dashboard poll cette route chaque seconde. Tant qu'aucune écriture
+        n'a lieu, la signature (MAX(rowid) + counts) est inchangée et l'on
+        renvoie le dernier payload mémoïsé -> zéro agrégat inutile, base
+        soulagée, console toujours fluide.
         """
+        import time as _t
         with db.cursor(commit=False) as cur:
+            sig = _live_signature(cur)
+            if sig == _live_state["sig"] and _live_state["payload"] is not None:
+                payload = dict(_live_state["payload"])
+                payload["ts"] = _t.time()
+                payload["cached"] = True
+                return payload
             led = cur.execute(
                 "SELECT COUNT(*) AS entries,"
                 " COALESCE(SUM(tokens_saved + tool_tokens_saved), 0) AS saved,"
@@ -218,8 +250,7 @@ def create_app(config: Config) -> FastAPI:
         total_econ = cache_saved + ctx_saved + tools_saved + tool_cache_saved
         total_paid = cache_paid + anchor + tools_paid
         baseline = total_econ + total_paid
-        import time as _t
-        return {
+        payload = {
             "entries": entries,
             "tok_saved": saved,
             "tok_paid": int(led["paid"] or 0),
@@ -240,7 +271,12 @@ def create_app(config: Config) -> FastAPI:
             "saved_latency_ms": int(led["saved_latency"] or 0),
             "latency_ms": int(led["latency"] or 0),
             "ts": _t.time(),
+            "cached": False,
         }
+        _live_state["sig"] = sig
+        _live_state["payload"] = payload
+        _live_state["ts"] = payload["ts"]
+        return dict(payload)
 
     @app.get("/api/cache/stats")
     async def cache_stats():
