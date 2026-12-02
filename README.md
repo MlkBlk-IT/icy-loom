@@ -21,6 +21,14 @@
 
 ## IcyLoom V2 — the MCP Tool Gateway
 
+### What's new — 2026-12-02 — Re-measured stats, CI npm skip & ecosystem sync
+
+| Tag | Change | Evidence |
+|---|---|---|
+| 📊 verified | Re-measured live figures: **222 tools / 16 servers**, **251 passed** (254 collected) | commits `c397d1a`, `949726c` (2026-11-29) |
+| 🔧 CI/pkg | Marked npm wrapper status transparently; CI npm job skips cleanly without `NPM_TOKEN` | commits `c397d1a`, `6ba80a9` (2026-11-29) |
+| 🎨 ecosystem | Unified profile-hosted MLKBLK banner v5 + ecosystem cross-links | commit `e931344` (2026-11-30) |
+
 ### What's new — 2026-11-28 — Repository hygiene & unified visuals
 
 | Tag | Change | Evidence |
