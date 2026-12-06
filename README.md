@@ -14,6 +14,8 @@
 [![Bind](https://img.shields.io/badge/bind-127.0.0.1%20only-34a853?style=flat-square&labelColor=0b1f4d&logo=lock&logoColor=white)](icyloom.yaml)
 [![PyPI](https://img.shields.io/pypi/v/icyloom?style=flat-square&logo=pypi&logoColor=white)](https://pypi.org/project/icyloom/)
 [![GitHub stars](https://img.shields.io/github/stars/MlkBlk-IT/icy-loom?style=flat-square)](https://github.com/MlkBlk-IT/icy-loom/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/MlkBlk-IT/icy-loom/total?style=flat-square&logo=github&label=Downloads&labelColor=0b1f4d&color=22c55e)](https://github.com/MlkBlk-IT/icy-loom/releases)
+[![Page Views](https://komarev.com/ghpvc/?username=MlkBlk-IT-icy-loom&style=flat-square&color=0ea5e9&label=PAGE+VIEWS&labelColor=0b1f4d)](https://github.com/MlkBlk-IT/icy-loom)
 ![README views](https://hits.sh/github.com/MlkBlk-IT/icy-loom.svg?label=README%20views)
 
 </div>
