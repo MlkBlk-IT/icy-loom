@@ -1,22 +1,21 @@
 <div align="center">
 
-<p align="center"><img src="https://raw.githubusercontent.com/MlkBlk-IT/MlkBlk-IT/main/assets/mlkblk-banner-v5.svg" width="100%" alt="MLKBLK — AI infrastructure & agent-platform builder" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/MlkBlk-IT/MlkBlk-IT/main/assets/mlkblk-banner-v8.svg" width="100%" alt="MLKBLK — AI infrastructure & agent-platform builder" /></p>
 <p align="center">Part of the <a href="https://github.com/MlkBlk-IT">MLKBLK-IT ecosystem</a> — local-first AI infrastructure.</p>
 
 # IcyLoom
 
 **One MCP server. One SQLite file. One ledger that tells you what it actually saved.**
 
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-34a853?style=flat-square&labelColor=0b1f4d&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-ea4335?style=flat-square&labelColor=0b1f4d&logo=open-source-init&logoColor=white)](LICENSE)
-[![MCP](https://img.shields.io/badge/MCP-21%20tools-4285f4?style=flat-square&labelColor=0b1f4d)](src/icyloom/mcpserver.py)
-[![Tests](https://img.shields.io/badge/tests-254%20collected-4285f4?style=flat-square&labelColor=0b1f4d&logo=pytest&logoColor=white)](tests/)
-[![Bind](https://img.shields.io/badge/bind-127.0.0.1%20only-34a853?style=flat-square&labelColor=0b1f4d&logo=lock&logoColor=white)](icyloom.yaml)
-[![PyPI](https://img.shields.io/pypi/v/icyloom?style=flat-square&logo=pypi&logoColor=white)](https://pypi.org/project/icyloom/)
-[![GitHub stars](https://img.shields.io/github/stars/MlkBlk-IT/icy-loom?style=flat-square)](https://github.com/MlkBlk-IT/icy-loom/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/MlkBlk-IT/icy-loom/total?style=flat-square&logo=github&label=Downloads&labelColor=0b1f4d&color=22c55e)](https://github.com/MlkBlk-IT/icy-loom/releases)
-[![Page Views](https://komarev.com/ghpvc/?username=MlkBlk-IT-icy-loom&style=flat-square&color=0ea5e9&label=PAGE+VIEWS&labelColor=0b1f4d)](https://github.com/MlkBlk-IT/icy-loom)
-![README views](https://hits.sh/github.com/MlkBlk-IT/icy-loom.svg?label=README%20views)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-34a853?style=for-the-badge&labelColor=0b1f4d&logo=python&logoColor=white)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-ea4335?style=for-the-badge&labelColor=0b1f4d&logo=open-source-init&logoColor=white)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-21%20tools-4285f4?style=for-the-badge&labelColor=0b1f4d)](src/icyloom/mcpserver.py)
+[![Tests](https://img.shields.io/badge/tests-254%20collected-4285f4?style=for-the-badge&labelColor=0b1f4d&logo=pytest&logoColor=white)](tests/)
+[![Bind](https://img.shields.io/badge/bind-127.0.0.1%20only-34a853?style=for-the-badge&labelColor=0b1f4d&logo=lock&logoColor=white)](icyloom.yaml)
+[![PyPI](https://img.shields.io/pypi/v/icyloom?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/icyloom/)
+[![GitHub stars](https://img.shields.io/github/stars/MlkBlk-IT/icy-loom?style=for-the-badge)](https://github.com/MlkBlk-IT/icy-loom/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/MlkBlk-IT/icy-loom/total?style=for-the-badge&logo=github&label=Downloads&labelColor=0b1f4d&color=34a853)](https://github.com/MlkBlk-IT/icy-loom/releases)
+[![Page Views](https://komarev.com/ghpvc/?username=MlkBlk-IT-icy-loom&style=for-the-badge&color=4285f4&label=PAGE+VIEWS&labelColor=0b1f4d)](https://github.com/MlkBlk-IT/icy-loom)
 
 </div>
 
